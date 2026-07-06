@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.dept.mapper.SysPermissionMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.dept.domain.SysPermission">
+        <id column="id" property="id" jdbcType="INTEGER"/>
+        <result column="permission_name" property="permissionName" jdbcType="VARCHAR"/>
+        <result column="perms" property="perms" jdbcType="VARCHAR"/>
+        <result column="url" property="url" jdbcType="VARCHAR"/>
+        <result column="status" property="status" jdbcType="VARCHAR"/>
+        <result column="pid" property="pid" jdbcType="INTEGER"/>
+        <result column="deleted" property="deleted" jdbcType="VARCHAR"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="create_by" property="createBy" jdbcType="INTEGER"/>
+        <result column="update_by" property="updateBy" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, permission_name, perms, url, status, pid, deleted,
+        create_time, update_time, create_by, update_by
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM sys_permission
+        <where>
+            <if test="permissionName != null and permissionName != ''">
+                AND permission_name LIKE CONCAT('%', #{permissionName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="pid != null">
+                AND pid = #{pid}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Integer">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM sys_permission
+        WHERE id = #{id}
+    </select>
+
+    <select id="selectByRoleId" resultMap="BaseResultMap" parameterType="java.lang.Integer">
+        SELECT p.* FROM sys_permission p
+                            JOIN sys_role_permission rp ON p.id = rp.permission_id
+        WHERE rp.role_id = #{roleId} AND p.status = '1' AND p.deleted = '0'
+    </select>
+
+    <insert id="insert" parameterType="com.example.demo.dept.domain.SysPermission" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_permission (
+            permission_name, perms, url, status, pid, deleted,
+            create_time, update_time, create_by, update_by
+        ) VALUES (
+                     #{permissionName}, #{perms}, #{url}, #{status}, #{pid}, #{deleted},
+                     #{createTime}, #{updateTime}, #{createBy}, #{updateBy}
+                 )
+    </insert>
+
+    <update id="update" parameterType="com.example.demo.dept.domain.SysPermission">
+        UPDATE sys_permission
+        <set>
+            <if test="permissionName != null">permission_name = #{permissionName},</if>
+            <if test="perms != null">perms = #{perms},</if>
+            <if test="url != null">url = #{url},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM sys_permission WHERE id = #{id}
+    </delete>
+</mapper>

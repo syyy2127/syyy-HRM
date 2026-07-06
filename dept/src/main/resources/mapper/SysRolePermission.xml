@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.dept.mapper.SysRolePermissionMapper">
+
+    <resultMap id="BaseResultMap" type="com.example.demo.dept.domain.SysRolePermission">
+        <id column="id" property="id" jdbcType="INTEGER"/>
+        <result column="role_id" property="roleId" jdbcType="INTEGER"/>
+        <result column="permission_id" property="permissionId" jdbcType="INTEGER"/>
+        <result column="create_time" property="createTime" jdbcType="TIMESTAMP"/>
+        <result column="update_time" property="updateTime" jdbcType="TIMESTAMP"/>
+        <result column="create_by" property="createBy" jdbcType="INTEGER"/>
+        <result column="update_by" property="updateBy" jdbcType="INTEGER"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, role_id, permission_id, create_time, update_time, create_by, update_by
+    </sql>
+
+    <select id="selectAll" resultMap="BaseResultMap" parameterType="com.example.demo.dept.domain.SysRolePermission">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM sys_role_permission
+        <where>
+            <if test="roleId != null">
+                AND role_id = #{roleId}
+            </if>
+            <if test="permissionId != null">
+                AND permission_id = #{permissionId}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectById" resultMap="BaseResultMap" parameterType="java.lang.Integer">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM sys_role_permission
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.demo.dept.domain.SysRolePermission" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_role_permission (role_id, permission_id, create_by, update_by)
+        VALUES (#{roleId}, #{permissionId}, #{createBy}, #{updateBy})
+    </insert>
+
+    <update id="update" parameterType="com.example.demo.dept.domain.SysRolePermission">
+        UPDATE sys_role_permission
+        SET role_id = #{roleId},
+            permission_id = #{permissionId},
+            update_by = #{updateBy},
+            update_time = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM sys_role_permission WHERE id = #{id}
+    </delete>
+
+    <select id="selectByRoleId" resultMap="BaseResultMap" parameterType="java.lang.Integer">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM sys_role_permission
+        WHERE role_id = #{roleId}
+    </select>
+
+    <select id="selectByPermissionId" resultMap="BaseResultMap" parameterType="java.lang.Integer">
+        SELECT
+        <include refid="Base_Column_List"/>
+        FROM sys_role_permission
+        WHERE permission_id = #{permissionId}
+    </select>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO sys_role_permission (role_id, permission_id, create_by, update_by)
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.roleId}, #{item.permissionId}, #{item.createBy}, #{item.updateBy})
+        </foreach>
+    </insert>
+</mapper>

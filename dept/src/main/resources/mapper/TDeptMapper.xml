@@ -1,0 +1,52 @@
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.dept.mapper.TDeptMapper">
+    <resultMap id="BaseMap" type="com.example.demo.dept.domain.TDept">
+        <id column="dept_id" property="deptId"/>
+        <result column="dept_name" property="deptName"/>
+        <result column="dept_loc" property="deptLoc"/>
+    </resultMap>
+
+    <select id="findall" resultMap="BaseMap">
+        select * from t_dept
+    </select>
+
+    <insert id="insert" parameterType="com.example.demo.dept.domain.TDept" keyProperty="id" useGeneratedKeys="true">
+        insert into t_dept
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="deptName != null and deptName != ''">
+                dept_name,
+            </if>
+            <if test="deptLoc != null and deptLoc != ''">
+                dept_loc,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="deptName != null and deptName != ''">
+                #{deptName},
+            </if>
+            <if test="deptLoc != null and deptLoc != ''">
+                #{deptLoc},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="update" parameterType="com.example.demo.dept.domain.TDept">
+        update t_dept
+        <set>
+            <if test="deptName != null and deptName != ''">
+                dept_name = #{deptName},
+            </if>
+            <if test="deptLoc != null and deptLoc != ''">
+                dept_loc = #{deptLoc},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        delete from t_dept
+        where id = #{deptId}
+    </delete>
+</mapper>
